@@ -20,6 +20,17 @@ collections:
           - { label: "Contact email", name: "contactEmail", widget: "string" }
           - { label: "Bio",           name: "bio",          widget: "text" }
           - { label: "Portrait photo", name: "portrait",    widget: "image", required: false }
+          # Holiday look: snow, Christmas colors, ribbon and the music player.
+          - label: "Holiday mode (snow, Christmas colors, music)"
+            name: "holidayMode"
+            widget: "select"
+            required: false
+            default: "auto"
+            hint: "Automatic = on from Dec 1 to Jan 6 every year. Save, and the site updates in about a minute."
+            options:
+              - { label: "Automatic (Dec 1 – Jan 6)", value: "auto" }
+              - { label: "On", value: "on" }
+              - { label: "Off", value: "off" }
           - label: "Mediums (the categories in the Artworks menu)"
             name: "mediums"
             widget: "list"   # a simple add/remove/reorder list of words
