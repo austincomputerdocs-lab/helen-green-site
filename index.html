@@ -200,7 +200,7 @@ class Component extends DCLogic {
     // Holiday mode: the Christmas theme is the default while holiday mode is on (set in the admin portal;
     // "auto" = Dec 1 – Jan 6). First guess from the date; corrected once content.json loads.
     theme: (function(){ var d=new Date(), xmas=(d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6);
-      try { return localStorage.getItem('hg-theme') || (xmas ? 'christmas' : 'original'); } catch(e){ return xmas ? 'christmas' : 'original'; } })()
+      try { return localStorage.getItem(xmas ? 'hg-theme-holiday' : 'hg-theme') || (xmas ? 'christmas' : 'original'); } catch(e){ return xmas ? 'christmas' : 'original'; } })()
   };
 
   // ── Color themes, each sampled from one of Helen's paintings ──
@@ -243,7 +243,8 @@ class Component extends DCLogic {
     const order = this.themeOrder();
     const i = order.indexOf(this.state.theme);
     const next = order[(i + 1) % order.length];
-    try { localStorage.setItem('hg-theme', next); } catch(e){}
+    // Picks made during holiday mode are remembered separately, so the normal-season pick is never overridden (and vice versa).
+    try { localStorage.setItem(this._themeKey || 'hg-theme', next); } catch(e){}
     this.setState({ theme: next });
   }
 
@@ -275,8 +276,9 @@ class Component extends DCLogic {
         // Holiday mode from the portal: pick the default theme unless the visitor chose one with the palette icon.
         const hm = raw.holidayMode || 'auto', now = new Date();
         const holiday = hm === 'on' || (hm === 'auto' && (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)));
-        let saved = null; try { saved = localStorage.getItem('hg-theme'); } catch(e){}
-        const themeFix = saved ? {} : { theme: holiday ? 'christmas' : 'original' };
+        this._themeKey = holiday ? 'hg-theme-holiday' : 'hg-theme';
+        let saved = null; try { saved = localStorage.getItem(this._themeKey); } catch(e){}
+        const themeFix = { theme: saved || (holiday ? 'christmas' : 'original') };
         this.setState({
           ...themeFix,
           content,
